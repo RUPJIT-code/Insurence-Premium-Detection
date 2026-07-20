@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PremiumIQ — Know your number before you need it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #090c1f;
+    --bg-alt: #0f1338;
+    --surface: rgba(255,255,255,0.045);
+    --surface-solid: #12163a;
+    --border: rgba(255,255,255,0.09);
+    --violet: #7c5cfc;
+    --violet-2: #a78bfa;
+    --mint: #00e6a8;
+    --amber: #ffb84d;
+    --coral: #ff5c7a;
+    --text-primary: #f5f3ff;
+    --text-secondary: #9aa0c9;
+    --text-dim: #676d99;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius: 20px;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ambient background */
+  .bg-glow{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .blob{
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.35;
+    animation: float 18s ease-in-out infinite;
+  }
+  .blob1{ width: 480px; height: 480px; background: var(--violet); top: -180px; left: -120px; }
+  .blob2{ width: 420px; height: 420px; background: var(--mint); bottom: -160px; right: -100px; animation-delay: -6s; }
+  .blob3{ width: 300px; height: 300px; background: var(--coral); top: 40%; left: 55%; animation-delay: -11s; opacity: 0.22; }
+  .blob4{ width: 260px; height: 260px; background: var(--amber); top: 10%; right: 12%; animation-delay: -3s; opacity: 0.16; animation-duration: 24s; }
+  @keyframes float{
+    0%, 100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(30px,-40px) scale(1.08); }
+  }
+  .spark{
+    position:absolute; border-radius:50%;
+    background: var(--text-primary);
+    opacity: 0;
+    animation: sparkle 5s ease-in-out infinite;
+  }
+  @keyframes sparkle{
+    0%, 100%{ opacity: 0; transform: translateY(0) scale(0.6); }
+    50%{ opacity: 0.55; transform: translateY(-18px) scale(1); }
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(22px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  @keyframes popIn{
+    0%{ opacity:0; transform: scale(0.85) translateY(14px); }
+    70%{ opacity:1; transform: scale(1.02) translateY(-2px); }
+    100%{ opacity:1; transform: scale(1) translateY(0); }
+  }
+  @keyframes bump{
+    0%{ transform: scale(1); }
+    35%{ transform: scale(1.09); }
+    100%{ transform: scale(1); }
+  }
+  @keyframes ringPulse{
+    0%{ transform: translate(-50%,-50%) scale(0.6); opacity: 0.55; }
+    100%{ transform: translate(-50%,-50%) scale(1.9); opacity: 0; }
+  }
+  @keyframes confettiFall{
+    0%{ transform: translate(0,0) rotate(0deg); opacity:1; }
+    100%{ transform: translate(var(--dx), 240px) rotate(var(--rot)); opacity:0; }
+  }
+  @keyframes shimmerSweep{
+    0%{ transform: translateX(-120%) skewX(-12deg); }
+    100%{ transform: translateX(220%) skewX(-12deg); }
+  }
+  @keyframes dotPingMobile{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(124,92,252,0.55); }
+    50%{ box-shadow: 0 0 0 8px rgba(124,92,252,0); }
+  }
+  .reveal{ opacity: 0; animation: fadeUp .8s cubic-bezier(.2,.75,.3,1) forwards; }
+  .grain{
+    position: fixed; inset:0; z-index:1; pointer-events:none;
+    background-image: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 3px 3px;
+    opacity: .5;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .blob{ animation: none; }
+    *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  a, button{ font-family: inherit; }
+
+  /* ---------- top bar ---------- */
+  header{
+    position: relative; z-index: 5;
+    display:flex; align-items:center; justify-content: space-between;
+    padding: 26px 6vw;
+  }
+  .logo{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo-mark{
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--violet), var(--mint));
+    display:flex; align-items:center; justify-content:center;
+    font-size: 15px; font-weight:700; color:#0a0e27;
+    box-shadow: 0 0 24px rgba(124,92,252,0.55);
+  }
+  .tagline{
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    display: none;
+  }
+  @media (min-width: 720px){ .tagline{ display:block; } }
+
+  /* ---------- hero copy ---------- */
+  .hero-copy{
+    position: relative; z-index: 5;
+    padding: 8px 6vw 40px;
+    max-width: 720px;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mint);
+    background: rgba(0,230,168,0.09);
+    border: 1px solid rgba(0,230,168,0.25);
+    padding: 6px 12px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before{
+    content:''; width:6px; height:6px; border-radius:50%;
+    background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+    animation: pulse-dot 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse-dot{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+  h1{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  h1 .accent{
+    background: linear-gradient(100deg, var(--violet-2), var(--mint));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-sub{
+    margin-top: 18px;
+    color: var(--text-secondary);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 540px;
+  }
+
+  /* ---------- main layout ---------- */
+  main{
+    position: relative; z-index: 5;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 28px;
+    padding: 10px 6vw 90px;
+    align-items: start;
+  }
+  @media (max-width: 980px){
+    main{ grid-template-columns: 1fr; }
+  }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  /* ---------- form ---------- */
+  .form-card{ padding: 34px clamp(20px,3vw,40px); }
+
+  .section-block + .section-block{ margin-top: 34px; }
+
+  .section-head{
+    display:flex; align-items:baseline; gap:12px;
+    margin-bottom: 20px;
+  }
+  .section-num{
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--violet-2);
+    border: 1px solid rgba(167,139,250,0.35);
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: rgba(124,92,252,0.08);
+  }
+  .section-title{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.12rem;
+    letter-spacing: -0.01em;
+  }
+  .section-hint{
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    margin-left: auto;
+  }
+
+  .field-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 560px){ .field-grid{ grid-template-columns: 1fr; } }
+  .field{ display:flex; flex-direction: column; gap: 8px; }
+  .field.span-2{ grid-column: span 2; }
+  @media (max-width: 560px){ .field.span-2{ grid-column: span 1; } }
+
+  label{
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display:flex; justify-content: space-between; align-items:center;
+  }
+  label .unit{
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  input[type="number"], select{
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    padding: 13px 14px;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    appearance: none;
+  }
+  select{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa0c9' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  input::placeholder{ color: var(--text-dim); }
+  input:focus, select:focus{
+    border-color: var(--violet-2);
+    background: rgba(124,92,252,0.07);
+    box-shadow: 0 0 0 3px rgba(124,92,252,0.18);
+  }
+  input:invalid:not(:placeholder-shown){ border-color: var(--coral); }
+
+  .hint-line{
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    min-height: 16px;
+  }
+  .hint-line.active{ color: var(--mint); }
+
+  /* ---------- custom select ---------- */
+  .custom-select{ position: relative; }
+  .cs-trigger{
+    width: 100%;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    padding: 13px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .cs-trigger-text{ color: var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cs-trigger.has-value .cs-trigger-text{ color: var(--text-primary); }
+  .cs-chevron{ flex-shrink:0; color: var(--text-secondary); transition: transform .2s ease; }
+  .custom-select.open .cs-trigger{
+    border-color: var(--violet-2);
+    background: rgba(124,92,252,0.07);
+    box-shadow: 0 0 0 3px rgba(124,92,252,0.18);
+  }
+  .custom-select.open .cs-chevron{ transform: rotate(180deg); }
+
+  .cs-panel{
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0; right: 0;
+    z-index: 100;
+    background: #161b45;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 20px 45px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.02);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .custom-select.open .cs-panel{
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .cs-search-wrap{ padding: 10px; border-bottom: 1px solid var(--border); }
+  .cs-search{
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    padding: 9px 12px;
+    border-radius: 9px;
+    outline: none;
+  }
+  .cs-search:focus{ border-color: var(--violet-2); }
+  .cs-options{ max-height: 240px; overflow-y: auto; padding: 6px; }
+  .cs-options::-webkit-scrollbar{ width: 8px; }
+  .cs-options::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.12); border-radius: 8px; }
+  .cs-group-label{
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 10px 10px 6px;
+  }
+  .cs-option{
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+  }
+  .cs-option:hover, .cs-option.highlighted{
+    background: rgba(124,92,252,0.14);
+    color: var(--text-primary);
+  }
+  .cs-option.selected{
+    background: rgba(0,230,168,0.1);
+    color: var(--mint);
+    font-weight: 600;
+  }
+  .cs-empty{ padding: 18px 12px; text-align:center; color: var(--text-dim); font-size: 0.84rem; }
+
+  /* smoker toggle */
+  .toggle-row{
+    display:flex; gap:10px;
+  }
+  .toggle-btn{
+    flex:1;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all .2s ease;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .toggle-btn:hover{ border-color: rgba(255,255,255,0.22); }
+  .toggle-btn.active[data-val="no"]{
+    background: rgba(0,230,168,0.12);
+    border-color: rgba(0,230,168,0.5);
+    color: var(--mint);
+  }
+  .toggle-btn.active[data-val="yes"]{
+    background: rgba(255,92,122,0.12);
+    border-color: rgba(255,92,122,0.5);
+    color: var(--coral);
+  }
+
+  .submit-row{
+    margin-top: 36px;
+    display:flex; align-items:center; gap:16px;
+    flex-wrap: wrap;
+  }
+  .submit-btn{
+    position: relative;
+    z-index: 0;
+    overflow: hidden;
+    background: linear-gradient(100deg, var(--violet), #6845f0);
+    color: #fff;
+    border: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 16px 30px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px -8px rgba(124,92,252,0.65);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .submit-btn:hover{ transform: translateY(-2px); box-shadow: 0 14px 34px -8px rgba(124,92,252,0.8); }
+  .submit-btn:active{ transform: translateY(0); }
+  .submit-btn:disabled{ opacity: 0.5; cursor: not-allowed; transform:none; }
+  .submit-note{
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  /* ---------- preview panel ---------- */
+  .preview-wrap{ position: sticky; top: 26px; display:flex; flex-direction:column; gap:20px; }
+  @media (max-width: 980px){
+    .preview-wrap{ position: static; }
+  }
+  .preview-card{
+    padding: 30px clamp(20px,3vw,34px) 26px;
+    text-align:center;
+    position: relative;
+  }
+  .preview-label{
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .gauge-wrap{ position:relative; width: 220px; margin: 14px auto 0; }
+  .gauge-center{
+    position:absolute; left:50%; bottom: 14px; transform: translateX(-50%);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .risk-tier{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-top: 2px;
+    transition: color .3s ease;
+  }
+  #needle{ transform-origin: 110px 108px; transition: transform .7s cubic-bezier(.34,1.56,.64,1); }
+  #arcFg{ transition: stroke-dashoffset .7s cubic-bezier(.34,1.56,.64,1), stroke .4s ease; }
+
+  .premium-amount{
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    margin-top: 10px;
+    letter-spacing: -0.01em;
+    background: linear-gradient(100deg, #fff, var(--violet-2));
+    -webkit-background-clip: text; background-clip:text; color:transparent;
+  }
+  .premium-period{ color: var(--text-dim); font-size: 0.8rem; margin-top: -4px; }
+
+  .breakdown{
+    margin-top: 22px;
+    text-align: left;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .breakdown-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size: 0.84rem;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(6px);
+    animation: rowIn .45s ease forwards;
+  }
+  @keyframes rowIn{ to{ opacity:1; transform:translateY(0); } }
+  .breakdown-row .label{ color: var(--text-secondary); font-weight:500; display:block; }
+  .breakdown-row .val{ font-family: var(--font-mono); font-weight:600; }
+  .val.pos{ color: var(--coral); }
+  .val.neg{ color: var(--mint); }
+  .val.flat{ color: var(--text-dim); }
+
+  /* class_probabilities bars */
+  .prob-row{
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(6px);
+    animation: rowIn .45s ease forwards;
+  }
+  .prob-row-top{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size: 0.82rem; margin-bottom: 7px;
+  }
+  .prob-label{ color: var(--text-secondary); font-weight: 500; }
+  .prob-label.is-predicted{ color: var(--text-primary); font-weight: 700; }
+  .prob-val{ font-family: var(--font-mono); font-weight:600; color: var(--text-primary); }
+  .prob-track{
+    height: 6px; border-radius: 100px;
+    background: rgba(255,255,255,0.07);
+    overflow:hidden;
+  }
+  .prob-fill{
+    height:100%; border-radius:100px; width:0%;
+    transition: width .7s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .info-card{
+    padding: 20px 24px;
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .info-icon{
+    flex-shrink:0; width:34px; height:34px; border-radius:10px;
+    background: rgba(0,230,168,0.1); border:1px solid rgba(0,230,168,0.3);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--mint); font-size: 15px; font-weight:700;
+  }
+  .info-card p{ color: var(--text-dim); font-size: 0.78rem; line-height:1.55; }
+  .info-card strong{ color: var(--text-secondary); }
+
+  footer{
+    position:relative; z-index:5;
+    text-align:center; padding: 10px 6vw 50px;
+    color: var(--text-dim); font-size: 0.78rem;
+  }
+
+  /* placeholder empty state on gauge before first interaction */
+  .empty-state{
+    font-size: 0.76rem; color: var(--text-dim);
+    margin-top: 8px;
+  }
+
+  /* ---------- crazy but purposeful motion ---------- */
+  .card{ transition: transform .25s ease; transform-style: preserve-3d; }
+
+  .section-block{ opacity: 0; animation: fadeUp .7s cubic-bezier(.2,.75,.3,1) forwards; }
+  .section-block:nth-of-type(1){ animation-delay: .5s; }
+  .section-block:nth-of-type(2){ animation-delay: .62s; }
+  .section-block:nth-of-type(3){ animation-delay: .74s; }
+
+  .submit-btn::after{
+    content:'';
+    position:absolute; top:0; left:0; height:100%; width:40%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: shimmerSweep 3.2s ease-in-out infinite;
+    animation-delay: 1.2s;
+  }
+  .ripple{
+    position:absolute; border-radius:50%;
+    background: rgba(255,255,255,0.5);
+    transform: translate(-50%,-50%) scale(0);
+    animation: rippleOut .6s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes rippleOut{ to{ transform: translate(-50%,-50%) scale(1); opacity:0; } }
+
+  .toggle-btn.bounce{ animation: popIn .4s cubic-bezier(.34,1.56,.64,1); }
+
+  .gauge-ring{
+    position:absolute; left:50%; top:60%;
+    width: 90px; height:90px; border-radius:50%;
+    border: 2px solid var(--violet-2);
+    transform: translate(-50%,-50%) scale(0.6);
+    opacity:0; pointer-events:none;
+  }
+  .gauge-ring.pulse{ animation: ringPulse .9s ease-out; }
+
+  .premium-amount.bump{ animation: bump .5s cubic-bezier(.34,1.56,.64,1); }
+
+  .confetti-layer{ position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius: var(--radius); }
+  .confetti-piece{
+    position:absolute; top: 18%; left: 50%;
+    width:7px; height:12px;
+    animation: confettiFall 1.1s ease-in forwards;
+  }
+
+  /* ---------- mobile sticky CTA ---------- */
+  .mobile-cta{
+    position: fixed; left:14px; right:14px; bottom: 14px;
+    z-index: 60;
+    display:none;
+    align-items:center; justify-content:space-between; gap:14px;
+    background: rgba(18,22,58,0.85);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 16px;
+    padding: 12px 12px 12px 18px;
+    box-shadow: 0 16px 40px -10px rgba(0,0,0,0.6);
+    transform: translateY(120%);
+    transition: transform .35s cubic-bezier(.2,.75,.3,1);
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .mobile-cta.visible{ transform: translateY(0); }
+  .mobile-cta-info{ display:flex; flex-direction:column; line-height:1.25; }
+  .mobile-cta-label{ font-family: var(--font-mono); font-size:0.68rem; color: var(--text-dim); text-transform:uppercase; letter-spacing:.06em; }
+  .mobile-cta-amount{ font-family: var(--font-mono); font-weight:700; font-size:1.15rem; color: var(--text-primary); }
+  .mobile-cta-btn{
+    background: linear-gradient(100deg, var(--violet), #6845f0);
+    color:#fff; border:none; font-family: var(--font-display); font-weight:600;
+    font-size:0.9rem; padding: 12px 20px; border-radius:12px; cursor:pointer;
+    box-shadow: 0 8px 20px -6px rgba(124,92,252,0.7);
+    animation: dotPingMobile 2.4s ease-in-out infinite;
+  }
+
+  @media (max-width: 980px){
+    .mobile-cta{ display:flex; }
+    body{ padding-bottom: 78px; }
+  }
+
+  /* ---------- mobile refinements ---------- */
+  @media (max-width: 720px){
+    header{ padding: 20px 5vw; }
+    .logo{ font-size: 1.1rem; }
+    .logo-mark{ width:26px; height:26px; font-size:13px; }
+    .hero-copy{ padding: 4px 5vw 28px; }
+    main{ padding: 8px 5vw 40px; gap: 20px; }
+    .form-card{ padding: 26px 18px; }
+    .section-block + .section-block{ margin-top: 26px; }
+    .submit-row{ flex-direction: column; align-items: stretch; gap:10px; }
+    .submit-btn{ width:100%; }
+    input[type="number"], .cs-trigger{ font-size: 16px; } /* prevents iOS auto-zoom */
+    .gauge-wrap{ width: 190px; }
+  }
+
+  @media (max-width: 640px){
+    /* dropdown becomes a bottom sheet on small screens */
+    .cs-panel{
+      position: fixed;
+      left: 0; right: 0; top: auto; bottom: 0;
+      border-radius: 20px 20px 0 0;
+      transform: translateY(100%);
+      max-height: 70vh;
+      display: flex; flex-direction: column;
+      box-shadow: 0 -20px 45px -12px rgba(0,0,0,0.6);
+    }
+    .cs-panel::before{
+      content:'';
+      width: 40px; height: 4px; border-radius: 4px;
+      background: rgba(255,255,255,0.25);
+      margin: 10px auto 2px;
+    }
+    .custom-select.open .cs-panel{ transform: translateY(0); }
+    .cs-options{ max-height: none; flex: 1; }
+  }
+
+  .cs-backdrop{
+    position: fixed; inset: 0; z-index: 39;
+    background: rgba(5,6,20,0.55);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s ease;
+    display: none;
+  }
+  .cs-backdrop.visible{ opacity: 1; pointer-events: auto; }
+  @media (max-width: 640px){
+    .cs-backdrop{ display: block; }
+  }
+
+  @media (hover:none), (pointer:coarse){
+    .card:hover{ transform:none !important; }
+  }
+
+  ::selection{ background: rgba(124,92,252,0.4); }
+</style>
+</head>
+<body>
+
+<div class="bg-glow" id="bgGlow">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <div class="blob blob4"></div>
+</div>
+<div class="grain"></div>
+
+<header>
+  <div class="logo reveal" style="animation-delay:.05s"><span class="logo-mark">PQ</span>PremiumIQ</div>
+  <div class="tagline reveal" style="animation-delay:.15s">Live premium estimation, built for India</div>
+</header>
+
+<section class="hero-copy">
+  <span class="eyebrow reveal" style="animation-delay:.1s">Estimate updates as you type</span>
+  <h1 class="reveal" style="animation-delay:.2s">Know your <span class="accent">premium number</span> before the agent does.</h1>
+  <p class="hero-sub reveal" style="animation-delay:.32s">Fill in a few honest details about yourself. The dial on the right recalculates your risk score and estimated annual premium in real time — no waiting, no back and forth.</p>
+</section>
+
+<main>
+  <!-- ============ FORM ============ -->
+  <form class="card form-card reveal" id="premiumForm" novalidate style="animation-delay:.4s">
+
+    <div class="section-block">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <span class="section-title">About you</span>
+        <span class="section-hint">Personal basics</span>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="age">Age <span class="unit">years</span></label>
+          <input type="number" id="age" name="age" min="18" max="100" placeholder="e.g. 29" required>
+          <div class="hint-line" id="ageHint"></div>
+        </div>
+        <div class="field">
+          <label for="income">Annual income <span class="unit">LPA</span></label>
+          <input type="number" id="income" name="income" min="0" max="500" step="0.1" placeholder="e.g. 12.5" required>
+          <div class="hint-line" id="incomeHint"></div>
+        </div>
+        <div class="field">
+          <label for="weight">Weight <span class="unit">kg</span></label>
+          <input type="number" id="weight" name="weight" min="20" max="300" step="0.1" placeholder="e.g. 68" required>
+          <div class="hint-line" id="weightHint"></div>
+        </div>
+        <div class="field">
+          <label for="height">Height <span class="unit">meters</span></label>
+          <input type="number" id="height" name="height" min="1.0" max="2.5" step="0.01" placeholder="e.g. 1.75" required>
+          <div class="hint-line" id="bmiHint"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <span class="section-title">Lifestyle</span>
+        <span class="section-hint">Affects risk load</span>
+      </div>
+      <div class="field-grid">
+        <div class="field span-2">
+          <label>Do you smoke?</label>
+          <div class="toggle-row" id="smokerToggle">
+            <button type="button" class="toggle-btn" data-val="no">🚭 Non-smoker</button>
+            <button type="button" class="toggle-btn" data-val="yes">🚬 Smoker</button>
+          </div>
+          <div class="hint-line" id="smokerHint"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <span class="section-title">Location &amp; work</span>
+        <span class="section-hint">Determines city &amp; income tier</span>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="citySearch">City</label>
+          <div class="custom-select" id="citySelect">
+            <button type="button" class="cs-trigger" id="cityTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cs-trigger-text">Select your city</span>
+              <svg class="cs-chevron" width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <div class="cs-panel" id="cityPanel" role="listbox">
+              <div class="cs-search-wrap">
+                <input type="text" class="cs-search" id="citySearch" placeholder="Search city…" autocomplete="off">
+              </div>
+              <div class="cs-options" id="cityOptions"></div>
+              <div class="cs-empty" id="cityEmpty" hidden>No cities match your search.</div>
+            </div>
+            <input type="hidden" id="city" name="city" required>
+          </div>
+          <div class="hint-line" id="cityHint"></div>
+        </div>
+        <div class="field">
+          <label for="occupationTrigger">Occupation</label>
+          <div class="custom-select" id="occupationSelect">
+            <button type="button" class="cs-trigger" id="occupationTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cs-trigger-text">Select occupation</span>
+              <svg class="cs-chevron" width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <div class="cs-panel" id="occupationPanel" role="listbox">
+              <div class="cs-options" id="occupationOptions"></div>
+            </div>
+            <input type="hidden" id="occupation" name="occupation" required>
+          </div>
+          <div class="hint-line" id="occupationHint"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button type="submit" class="submit-btn" id="submitBtn">Calculate my premium</button>
+      <span class="submit-note">Estimate only — updates live as you fill the form above.</span>
+    </div>
+  </form>
+
+  <!-- ============ LIVE PREVIEW ============ -->
+  <div class="preview-wrap">
+    <div class="card preview-card reveal" style="animation-delay:.5s">
+      <div class="preview-label">Predicted premium category</div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-ring" id="gaugeRing"></div>
+        <svg viewBox="0 0 220 130" width="100%">
+          <path id="arcBg" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
+          <path id="arcFg" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#7c5cfc" stroke-width="14" stroke-linecap="round"/>
+          <g id="needle">
+            <line x1="110" y1="108" x2="110" y2="40" stroke="#f5f3ff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="110" cy="108" r="7" fill="#f5f3ff"/>
+          </g>
+        </svg>
+        <div class="gauge-center">
+          <div class="hint-line" style="font-size:0.7rem;">CATEGORY</div>
+          <div class="risk-tier" id="categoryLabel">—</div>
+        </div>
+      </div>
+
+      <div class="premium-amount" id="confidenceAmount">—</div>
+      <div class="premium-period">model confidence</div>
+
+      <div class="breakdown" id="breakdown"></div>
+      <div class="empty-state" id="emptyState">Fill the form and submit to get your predicted category.</div>
+      <div class="confetti-layer" id="confettiLayer"></div>
+    </div>
+
+    <div class="card info-card reveal" style="animation-delay:.6s">
+      <div class="info-icon">i</div>
+      <p><strong>Live model prediction.</strong> This card renders the response from <code>/predict</code> — a <strong>predicted_category</strong> (Low / Medium / High), a <strong>confidence</strong> score for that class, and the full <strong>class_probabilities</strong> distribution shown as bars below.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="reveal" style="animation-delay:.7s">  — a front-end concept. All figures are illustrative.</footer>
+
+<!-- ============ MOBILE STICKY CTA ============ -->
+<div class="mobile-cta" id="mobileCta">
+  <div class="mobile-cta-info">
+    <span class="mobile-cta-label">Predicted category</span>
+    <span class="mobile-cta-amount" id="mobileCtaAmount">—</span>
+  </div>
+  <button type="button" class="mobile-cta-btn" id="mobileCtaBtn">Calculate</button>
+</div>
+
+<div class="cs-backdrop" id="csBackdrop"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ambient sparkle particles
+  const bgGlow = document.getElementById('bgGlow');
+  const sparkCount = window.innerWidth < 640 ? 8 : 16;
+  for (let i = 0; i < sparkCount; i++){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = 2 + Math.random() * 3;
+    s.style.width = s.style.height = `${size}px`;
+    s.style.left = `${Math.random() * 100}%`;
+    s.style.top = `${Math.random() * 100}%`;
+    s.style.animationDuration = `${4 + Math.random() * 4}s`;
+    s.style.animationDelay = `${Math.random() * 5}s`;
+    bgGlow.appendChild(s);
+  }
+
+  // subtle 3D tilt on cards, desktop pointer only
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-py * 3).toFixed(2)}deg) rotateY(${(px * 3).toFixed(2)}deg)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  const tier1Cities = ["Mumbai","Delhi","Bangalore","Chennai","Kolkata","Hyderabad","Pune"];
+  const tier2Cities = [
+    "Jaipur","Chandigarh","Indore","Lucknow","Patna","Ranchi","Visakhapatnam","Coimbatore",
+    "Bhopal","Nagpur","Vadodara","Surat","Rajkot","Jodhpur","Raipur","Amritsar","Varanasi",
+    "Agra","Dehradun","Mysore","Jabalpur","Guwahati","Thiruvananthapuram","Ludhiana","Nashik",
+    "Allahabad","Udaipur","Aurangabad","Hubli","Belgaum","Salem","Vijayawada","Tiruchirappalli",
+    "Bhavnagar","Gwalior","Dhanbad","Bareilly","Aligarh","Gaya","Kozhikode","Warangal",
+    "Kolhapur","Bilaspur","Jalandhar","Noida","Guntur","Asansol","Siliguri"
+  ];
+
+  const occupationLabels = {
+    retired: "Retired",
+    freelancer: "Freelancer",
+    student: "Student",
+    government_job: "Government job",
+    business_owner: "Business owner",
+    unemployed: "Unemployed",
+    private_job: "Private job"
+  };
+
+  const occupationRisk = {
+    retired: 0.5,
+    freelancer: 1.3,
+    student: 0.8,
+    government_job: 0.6,
+    business_owner: 1.1,
+    unemployed: 1.5,
+    private_job: 1.0
+  };
+
+  function cityTier(city){
+    if (!city) return null;
+    if (city === '__tier3__') return 3;
+    if (tier1Cities.includes(city)) return 1;
+    if (tier2Cities.includes(city)) return 2;
+    return 3;
+  }
+
+  function bmiCategory(bmi){
+    if (bmi < 18.5) return { label: 'Underweight', risk: 1 };
+    if (bmi < 25)   return { label: 'Normal', risk: 0 };
+    if (bmi < 30)   return { label: 'Overweight', risk: 1 };
+    return { label: 'Obese', risk: 2 };
+  }
+
+  // ---- elements ----
+  const ageInput = document.getElementById('age');
+  const incomeInput = document.getElementById('income');
+  const weightInput = document.getElementById('weight');
+  const heightInput = document.getElementById('height');
+  const cityInput = document.getElementById('city');
+  const occupationInput = document.getElementById('occupation');
+  const smokerToggle = document.getElementById('smokerToggle');
+  const form = document.getElementById('premiumForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const emptyState = document.getElementById('emptyState');
+
+  // ---- custom themed dropdown (replaces native <select>) ----
+  const csBackdrop = document.getElementById('csBackdrop');
+  function initCustomSelect(config){
+    const root = document.getElementById(config.rootId);
+    const trigger = document.getElementById(config.triggerId);
+    const optionsWrap = document.getElementById(config.optionsId);
+    const hidden = document.getElementById(config.hiddenInputId);
+    const emptyEl = config.emptyId ? document.getElementById(config.emptyId) : null;
+    const searchEl = config.searchId ? document.getElementById(config.searchId) : null;
+    const triggerText = trigger.querySelector('.cs-trigger-text');
+
+    function renderOptions(filter){
+      optionsWrap.innerHTML = '';
+      let anyVisible = false;
+      config.groups.forEach(group => {
+        const items = group.items.filter(it => !filter || it.label.toLowerCase().includes(filter.toLowerCase()));
+        if (!items.length) return;
+        if (group.label){
+          const gl = document.createElement('div');
+          gl.className = 'cs-group-label';
+          gl.textContent = group.label;
+          optionsWrap.appendChild(gl);
+        }
+        items.forEach(it => {
+          anyVisible = true;
+          const opt = document.createElement('div');
+          opt.className = 'cs-option' + (hidden.value === it.value ? ' selected' : '');
+          opt.setAttribute('role', 'option');
+          opt.dataset.value = it.value;
+          opt.textContent = it.label;
+          opt.addEventListener('click', () => selectValue(it.value, it.label));
+          optionsWrap.appendChild(opt);
+        });
+      });
+      if (emptyEl) emptyEl.hidden = anyVisible;
+    }
+
+    function selectValue(value, label){
+      hidden.value = value;
+      triggerText.textContent = label;
+      trigger.classList.add('has-value');
+      close();
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function onOutsideClick(e){ if (!root.contains(e.target)) close(); }
+    function onEscape(e){ if (e.key === 'Escape') close(); }
+
+    function open(){
+      root.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      if (searchEl) searchEl.value = '';
+      renderOptions('');
+      if (searchEl) setTimeout(() => searchEl.focus(), 40);
+      csBackdrop.classList.add('visible');
+      document.addEventListener('click', onOutsideClick);
+      document.addEventListener('keydown', onEscape);
+    }
+    function close(){
+      root.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      csBackdrop.classList.remove('visible');
+      document.removeEventListener('click', onOutsideClick);
+      document.removeEventListener('keydown', onEscape);
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      root.classList.contains('open') ? close() : open();
+    });
+    if (searchEl){
+      searchEl.addEventListener('input', () => renderOptions(searchEl.value));
+      searchEl.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    renderOptions('');
+  }
+
+  initCustomSelect({
+    rootId: 'citySelect', triggerId: 'cityTrigger', optionsId: 'cityOptions',
+    hiddenInputId: 'city', emptyId: 'cityEmpty', searchId: 'citySearch',
+    groups: [
+      { label: 'Metro (Tier 1)', items: tier1Cities.map(c => ({ value: c, label: c })) },
+      { label: 'Emerging (Tier 2)', items: tier2Cities.map(c => ({ value: c, label: c })) },
+      { label: 'Other', items: [{ value: '__tier3__', label: 'Other city' }] }
+    ]
+  });
+
+  const occupationOrder = ['private_job','government_job','business_owner','freelancer','student','retired','unemployed'];
+  initCustomSelect({
+    rootId: 'occupationSelect', triggerId: 'occupationTrigger', optionsId: 'occupationOptions',
+    hiddenInputId: 'occupation',
+    groups: [
+      { label: null, items: occupationOrder.map(k => ({ value: k, label: occupationLabels[k] })) }
+    ]
+  });
+
+  let smoker = null; // 'yes' | 'no'
+
+  smokerToggle.addEventListener('click', (e) => {
+    const btn = e.target.closest('.toggle-btn');
+    if (!btn) return;
+    smoker = btn.dataset.val;
+    [...smokerToggle.children].forEach(b => b.classList.toggle('active', b === btn));
+    btn.classList.remove('bounce');
+    void btn.offsetWidth;
+    btn.classList.add('bounce');
+    document.getElementById('smokerHint').textContent = smoker === 'yes'
+      ? 'Smoking typically adds a significant loading to premiums.'
+      : 'Great — non-smokers usually get better rates.';
+    document.getElementById('smokerHint').classList.toggle('active', smoker === 'no');
+    recalc();
+  });
+
+  [ageInput, incomeInput, weightInput, heightInput, cityInput, occupationInput].forEach(el => {
+    el.addEventListener('input', recalc);
+    el.addEventListener('change', recalc);
+  });
+
+  heightInput.addEventListener('input', () => {
+    const w = parseFloat(weightInput.value);
+    const h = parseFloat(heightInput.value);
+    const bmiHint = document.getElementById('bmiHint');
+    if (w > 0 && h > 0){
+      const bmi = w / (h*h);
+      const cat = bmiCategory(bmi);
+      bmiHint.textContent = `BMI ${bmi.toFixed(1)} · ${cat.label}`;
+      bmiHint.classList.toggle('active', cat.label === 'Normal');
+    } else {
+      bmiHint.textContent = '';
+    }
+  });
+  weightInput.addEventListener('input', () => heightInput.dispatchEvent(new Event('input')));
+
+  cityInput.addEventListener('change', () => {
+    const tier = cityTier(cityInput.value);
+    const el = document.getElementById('cityHint');
+    if (tier === 1) el.textContent = 'Metro city — higher cost of care, higher premium load.';
+    else if (tier === 2) el.textContent = 'Emerging city — moderate premium load.';
+    else if (tier === 3) el.textContent = 'Lower cost-of-care tier — lighter premium load.';
+    else el.textContent = '';
+  });
+
+  occupationInput.addEventListener('change', () => {
+    const risk = occupationRisk[occupationInput.value];
+    const el = document.getElementById('occupationHint');
+    if (risk === undefined) { el.textContent = ''; return; }
+    if (risk < 1) el.textContent = 'Stable income profile — favorable for pricing.';
+    else if (risk === 1) el.textContent = 'Standard income profile.';
+    else el.textContent = 'Less predictable income profile — small risk load applied.';
+  });
+
+  ageInput.addEventListener('input', () => {
+    const a = parseInt(ageInput.value, 10);
+    document.getElementById('ageHint').textContent = (a >= 18 && a <= 100) ? '' : (ageInput.value ? 'Enter an age between 18–100' : '');
+  });
+  incomeInput.addEventListener('input', () => {
+    document.getElementById('incomeHint').textContent = '';
+  });
+
+  // ------------------------------------------------------------------
+  // The gauge + breakdown below now render the ACTUAL backend response
+  // from POST /predict, matching the PredictionResponse pydantic model:
+  //   {
+  //     predicted_category: "Low" | "Medium" | "High",
+  //     confidence: number,              // 0..1
+  //     class_probabilities: { Low, Medium, High }  // each 0..1
+  //   }
+  // See renderPrediction() near the submit handler below.
+  // ------------------------------------------------------------------
+
+  // ---- gauge helpers ----
+  const arcFg = document.getElementById('arcFg');
+  const needle = document.getElementById('needle');
+  const arcLen = arcFg.getTotalLength();
+  arcFg.style.strokeDasharray = arcLen;
+  arcFg.style.strokeDashoffset = arcLen;
+  const gaugeRing = document.getElementById('gaugeRing');
+  const confettiLayer = document.getElementById('confettiLayer');
+
+  const colorMap = { mint: '#00e6a8', amber: '#ffb84d', coral: '#ff5c7a', violet: '#7c5cfc' };
+
+  function setGauge(score, tierColor){
+    const pct = score / 100;
+    arcFg.style.strokeDashoffset = String(arcLen * (1 - pct));
+    arcFg.style.stroke = colorMap[tierColor] || colorMap.violet;
+    const angle = -90 + pct * 180;
+    needle.style.transform = `rotate(${angle}deg)`;
+    gaugeRing.style.borderColor = colorMap[tierColor] || colorMap.violet;
+    gaugeRing.classList.remove('pulse');
+    void gaugeRing.offsetWidth;
+    gaugeRing.classList.add('pulse');
+  }
+
+  function burstConfetti(){
+    const colors = [colorMap.mint, colorMap.violet, colorMap.amber, colorMap.coral, '#ffffff'];
+    for (let i = 0; i < 26; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const dx = (Math.random() * 260 - 130).toFixed(0) + 'px';
+      const rot = (Math.random() * 480 - 240).toFixed(0) + 'deg';
+      piece.style.setProperty('--dx', dx);
+      piece.style.setProperty('--rot', rot);
+      piece.style.left = `${45 + Math.random() * 10}%`;
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.animationDelay = `${Math.random() * 0.15}s`;
+      piece.style.animationDuration = `${0.9 + Math.random() * 0.6}s`;
+      confettiLayer.appendChild(piece);
+      piece.addEventListener('animationend', () => piece.remove());
+    }
+  }
+
+  let currentAnim = null;
+  function animateNumber(el, from, to, prefix){
+    if (currentAnim) cancelAnimationFrame(currentAnim);
+    const duration = 650;
+    const start = performance.now();
+    function step(now){
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(from + (to - from) * eased);
+      el.textContent = `${prefix}${val.toLocaleString('en-IN')}`;
+      if (t < 1) currentAnim = requestAnimationFrame(step);
+    }
+    currentAnim = requestAnimationFrame(step);
+  }
+
+  let currentPctAnim = null;
+  function animatePercent(el, from, to){
+    if (currentPctAnim) cancelAnimationFrame(currentPctAnim);
+    const duration = 650;
+    const start = performance.now();
+    function step(now){
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(from + (to - from) * eased);
+      el.textContent = `${val}%`;
+      if (t < 1) currentPctAnim = requestAnimationFrame(step);
+    }
+    currentPctAnim = requestAnimationFrame(step);
+  }
+
+  let lastConfidencePct = 0;
+  let hasRevealedOnce = false;
+  const confidenceEl = document.getElementById('confidenceAmount');
+  const categoryLabel = document.getElementById('categoryLabel');
+  const breakdownEl = document.getElementById('breakdown');
+  const mobileCta = document.getElementById('mobileCta');
+  const mobileCtaAmount = document.getElementById('mobileCtaAmount');
+  const mobileCtaBtn = document.getElementById('mobileCtaBtn');
+
+  // category -> gauge/accent color, matches existing colorMap keys
+  const categoryColor = { Low: 'mint', Medium: 'amber', High: 'coral' };
+  // fixed left-to-right order for the probability bars
+  const categoryOrder = ['Low', 'Medium', 'High'];
+
+  // Renders a PredictionResponse straight from /predict:
+  // { predicted_category, confidence, class_probabilities }
+  function renderPrediction(result){
+    const category = result.predicted_category;
+    const confidence = Number(result.confidence) || 0;
+    const probs = result.class_probabilities || {};
+    const tierColor = categoryColor[category] || 'violet';
+    const confidencePct = Math.round(confidence * 100);
+
+    emptyState.style.display = 'none';
+
+    setGauge(confidencePct, tierColor);
+
+    categoryLabel.textContent = category;
+    categoryLabel.style.color = colorMap[tierColor];
+
+    animatePercent(confidenceEl, lastConfidencePct, confidencePct);
+    confidenceEl.classList.remove('bump');
+    void confidenceEl.offsetWidth;
+    confidenceEl.classList.add('bump');
+    lastConfidencePct = confidencePct;
+
+    mobileCtaAmount.textContent = `${category} · ${confidencePct}%`;
+
+    breakdownEl.innerHTML = '';
+    const classes = Object.keys(probs).sort(
+      (a, b) => categoryOrder.indexOf(a) - categoryOrder.indexOf(b)
+    );
+    classes.forEach((cls, i) => {
+      const prob = Number(probs[cls]) || 0;
+      const pct = (prob * 100).toFixed(1);
+      const barColor = colorMap[categoryColor[cls] || 'violet'];
+      const isPredicted = cls === category;
+
+      const div = document.createElement('div');
+      div.className = 'prob-row';
+      div.style.animationDelay = `${i * 70}ms`;
+      div.innerHTML = `
+        <div class="prob-row-top">
+          <span class="prob-label${isPredicted ? ' is-predicted' : ''}">${cls}${isPredicted ? ' ✓' : ''}</span>
+          <span class="prob-val">${pct}%</span>
+        </div>
+        <div class="prob-track"><div class="prob-fill" style="width:${pct}%; background:${barColor};"></div></div>
+      `;
+      breakdownEl.appendChild(div);
+    });
+
+    if (!hasRevealedOnce){
+      hasRevealedOnce = true;
+      burstConfetti();
+    }
+  }
+
+  function collectPayload() {
+    return {
+        age: Number(ageInput.value),
+        weight: Number(weightInput.value),
+        height: Number(heightInput.value),
+        income_lpa: Number(incomeInput.value),
+        smoker: smoker === "yes",
+        city: cityInput.value,
+        occupation: occupationInput.value
+    };
+}
+
+  function isComplete(p){
+    return p.age > 0 && p.income_lpa >= 0 && p.weight > 0 && p.height > 0 &&
+           typeof p.smoker === 'boolean' && p.city && p.occupation;
+  }
+
+  // No local mock math anymore — the prediction only exists once /predict
+  // responds (see renderPrediction). This just keeps the empty-state hint
+  // in sync with whether the form is fillable/submittable yet.
+  function recalc(){
+    const payload = collectPayload();
+    emptyState.style.display = isComplete(payload) ? 'none' : 'block';
+  }
+
+  // ripple effect on the primary submit button
+  submitBtn.addEventListener('click', (e) => {
+    const r = submitBtn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    const size = Math.max(r.width, r.height) * 1.4;
+    ripple.style.width = ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - r.left}px`;
+    ripple.style.top = `${e.clientY - r.top}px`;
+    submitBtn.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const payload = collectPayload();
+
+    if (!isComplete(payload)) {
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Calculating...";
+
+    try {
+
+        // NOTE: using an absolute URL to the FastAPI backend so this works
+        // no matter what origin/port index.html itself is served from
+        // (opening it as a file, or via a different dev server, would break
+        // a relative "/predict" path). Change this if your backend runs
+        // somewhere else.
+        const API_BASE = "http://127.0.0.1:8000";
+
+        const response = await fetch(`${API_BASE}/predict`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const raw = await response.json();
+        console.log("Raw /predict response:", raw);
+
+        // app.py's /predict returns JSONResponse(content={'response': prediction}).
+        // Returning a Response object directly bypasses response_model shaping,
+        // so the real payload is { response: { predicted_category, confidence,
+        // class_probabilities } } rather than the flat PredictionResponse shape
+        // the schema/docs describe. Unwrap it here so this keeps working either
+        // way (flat or wrapped) without needing a backend change.
+        const result = (raw && typeof raw.response === "object") ? raw.response : raw;
+
+        if (
+            typeof result.predicted_category !== "string" ||
+            typeof result.confidence !== "number" ||
+            typeof result.class_probabilities !== "object"
+        ) {
+            console.warn(
+                "Unexpected /predict response shape. Expected " +
+                "{ predicted_category: string, confidence: number, class_probabilities: object }, got:",
+                raw
+            );
+        }
+
+        // result matches the PredictionResponse pydantic model:
+        // { predicted_category, confidence, class_probabilities }
+        renderPrediction(result);
+
+    } catch (error) {
+        console.error(error);
+        alert("Prediction failed! Check the browser console (F12) for details.");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Recalculate";
+    }
+});
+
+mobileCtaBtn.addEventListener('click', () => {
+    form.requestSubmit ? form.requestSubmit(submitBtn) : submitBtn.click();
+});
+})();
+</script>
+</body>
+</html>
