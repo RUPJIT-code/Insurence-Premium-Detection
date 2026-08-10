@@ -1330,7 +1330,7 @@
         // (opening it as a file, or via a different dev server, would break
         // a relative "/predict" path). Change this if your backend runs
         // somewhere else.
-        const API_BASE = "http://127.0.0.1:8000";
+        const API_BASE = "";
 
         const response = await fetch(`${API_BASE}/predict`, {
             method: "POST",
