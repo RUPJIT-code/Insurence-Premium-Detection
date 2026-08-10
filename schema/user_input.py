@@ -7,7 +7,7 @@ class UserInput(BaseModel):
     age:Annotated[int,Field(...,description='Age of the User',gt=1,lt=90)]
     weight: Annotated[float,Field(...,description='Weight of the User',gt=0)]
     height:Annotated[float,Field(...,description='Height of the User',gt=0,lt=2.5)]
-    income_lpa:Annotated[float,Field(...,description='Annual Salary of the User in LPA',gt=0)]
+    income_lpa:Annotated[float,Field(...,description='Annual Salary of the User in LPA')]
     smoker:Annotated[bool,Field(...,description='Is User a Smoker')]
     city:Annotated[str,Field(...,description='City the User currently reside in')]
     occupation:Annotated[Literal['retired','freelancer','student','government_job','business_owner',
